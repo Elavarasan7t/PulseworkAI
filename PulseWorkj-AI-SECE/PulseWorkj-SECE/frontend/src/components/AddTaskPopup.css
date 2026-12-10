@@ -1,0 +1,189 @@
+.popup-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1000;
+}
+
+.popup-modal {
+  width: 100%;
+  max-width: 520px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 24px 28px;
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.14);
+  box-sizing: border-box;
+}
+
+.popup-title {
+  margin: 0 0 18px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #1e3a5f;
+}
+
+.popup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.popup-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  flex: 1;
+}
+
+.popup-field label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #334155;
+}
+
+.popup-field input,
+.popup-field textarea,
+.popup-field select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 12px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #111827;
+  font-family: var(--sans);
+  font-size: 14px;
+}
+
+.popup-field textarea {
+  resize: vertical;
+}
+
+.popup-field input.input-error,
+.popup-field select.input-error {
+  border-color: #dc2626;
+}
+
+.popup-preview-list,
+.popup-attachments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.popup-selected-file-name {
+  font-size: 13px;
+  color: #334155;
+  margin: 0;
+}
+
+.field-error {
+  margin: 0;
+  font-size: 12px;
+  color: #dc2626;
+}
+
+.popup-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.popup-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.popup-cancel-btn {
+  padding: 9px 18px;
+  border: none;
+  background: transparent;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.popup-cancel-btn:hover:not(:disabled) {
+  color: #0f172a;
+}
+
+.popup-save-btn {
+  padding: 10px 24px;
+  border-radius: 6px;
+  border: none;
+  background: #1e3a5f;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.popup-save-btn:hover:not(:disabled) {
+  background: #162c49;
+}
+
+.popup-cancel-btn:disabled,
+.popup-save-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.popup-image-preview {
+  margin-top: 8px;
+  width: 100%;
+  max-height: 160px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+}
+
+.popup-attachment-current {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.popup-attachment-link {
+  font-size: 13px;
+  font-weight: 500;
+  color: #1e40af;
+  text-decoration: underline;
+  word-break: break-all;
+}
+
+.popup-remove-attachment-btn {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.popup-remove-attachment-btn:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.popup-remove-attachment-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 560px) {
+  .popup-row {
+    grid-template-columns: 1fr;
+  }
+}

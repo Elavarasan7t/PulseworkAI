@@ -1,4 +1,21 @@
 backend/.env
 frontend/.env
+
+# Environment files and local secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Generated files
+*.log
+**/node_modules/
+**/dist/
+**/coverage/
+
+# Preserve nested repository metadata locally, never publish it
+**/.git-preserved/
 node_modules/
 dist/

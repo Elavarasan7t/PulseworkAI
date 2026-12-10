@@ -1,0 +1,16 @@
+services:
+  frontend:
+    build:
+      context: ./PulseWorkj-AI-SECE/PulseWorkj-SECE/frontend
+    container_name: pulseworks-frontend
+    ports:
+      - "5173:5173"
+
+  backend:
+    build:
+      context: ./PulseWorkj-AI-SECE/PulseWorkj-SECE/backend
+    container_name: pulseworks-backend
+    env_file:
+      - ./PulseWorkj-AI-SECE/PulseWorkj-SECE/backend/.env
+    ports:
+      - "3000:3000"
