@@ -19,6 +19,10 @@
   box-sizing: border-box;
 }
 
+.signup-card {
+  max-width: 420px;
+}
+
 .login-brand {
   margin: 0 0 6px;
   font-size: 13px;
@@ -68,6 +72,33 @@
   margin: 0;
   font-size: 13px;
   color: #dc2626;
+}
+
+.login-success {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border: 1px solid #86efac;
+  border-radius: 6px;
+  background: #f0fdf4;
+  color: #166534;
+  font-size: 13px;
+}
+
+.login-footer-link {
+  margin-top: 18px;
+  color: #475569;
+  text-align: center;
+  font-size: 13px;
+}
+
+.login-footer-link a {
+  color: #1e3a5f;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.login-footer-link a:hover {
+  text-decoration: underline;
 }
 
 .login-submit-btn {

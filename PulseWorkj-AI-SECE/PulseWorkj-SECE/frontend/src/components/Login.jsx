@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { authApi } from "../api";
 import "./Login.css";
 
 const Login = ({ onLogin }) => {
+    const location = useLocation();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
@@ -53,6 +55,12 @@ const Login = ({ onLogin }) => {
                 <p className="login-brand">Pulse Works</p>
                 <h1>Login</h1>
 
+                {location.state?.signupSuccess && (
+                    <p className="login-success" role="status">
+                        {location.state.signupSuccess}
+                    </p>
+                )}
+
                 <form className="login-form" onSubmit={handleSubmit}>
                     <div className="login-field">
                         <label htmlFor="login-email">Email</label>
@@ -89,6 +97,9 @@ const Login = ({ onLogin }) => {
                         {loading ? "Logging in..." : "Log in"}
                     </button>
                 </form>
+                <p className="login-footer-link">
+                    Don't have an account? <Link to="/signup">Sign up</Link>
+                </p>
             </div>
         </div>
     );

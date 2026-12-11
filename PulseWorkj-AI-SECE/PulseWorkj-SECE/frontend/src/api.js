@@ -1,12 +1,11 @@
 
 import axios from "axios";
 
-// Backend URL
-// Local development uses localhost.
-// Vercel production uses the Render backend URL.
 const API_BASE_URL =
     import.meta.env.VITE_API_URL ||
-    "http://localhost:3000/api";
+    (import.meta.env.DEV
+        ? "http://localhost:3000/api"
+        : "https://pulseworkai-2.onrender.com/api");
 
 // Axios instance
 const apiClient = axios.create({
@@ -35,6 +34,10 @@ apiClient.interceptors.request.use(
 export const authApi = {
     login: async (credentials) => {
         const res = await apiClient.post("/auth/login", credentials);
+        return res.data;
+    },
+    signup: async (userData) => {
+        const res = await apiClient.post("/auth/signup", userData);
         return res.data;
     },
 };

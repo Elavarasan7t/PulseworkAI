@@ -11,6 +11,7 @@ import { workspaceApi } from "./api";
 import Card from "./components/Card";
 import Collaborate from "./components/Collaborate";
 import Login from "./components/Login";
+import Signup from "./components/Signup";
 import Sidebar from "./components/Sidebar";
 import "./components/Sidebar.css";
 import Users from "./components/Users";
@@ -204,6 +205,16 @@ const AppRoutes = () => {
                         <Navigate to="/tasks/personal" replace />
                     ) : (
                         <Login onLogin={handleLogin} />
+                    )
+                }
+            />
+            <Route
+                path="/signup"
+                element={
+                    isProtected ? (
+                        <Navigate to="/tasks/personal" replace />
+                    ) : (
+                        <Signup />
                     )
                 }
             />
