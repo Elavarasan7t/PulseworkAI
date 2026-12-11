@@ -1,3 +1,4 @@
+
 name: This is my CI file
 
 on:
@@ -7,12 +8,11 @@ on:
 
 jobs:
   sample-test:
-    runnner: ubuntu-latest
+    runs-on: ubuntu-latest
 
-    step:
-      name: print something 
-      run: echo 'I am printing the message'
+    steps:
+      - name: Print something
+        run: echo 'I am printing the message'
 
-    step:
-      name: I can make CI checks
-      run: echo 'CI validation goes here'
+      - name: CI checks
+        run: echo 'CI validation goes here'
