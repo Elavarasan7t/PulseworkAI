@@ -1,4 +1,3 @@
-
 import "./config/env.js";
 
 import express from "express";
@@ -46,6 +45,9 @@ const allowedOrigins = new Set([
     process.env.CLIENT_ORIGIN,
 ].filter(Boolean));
 
+// Match Vercel preview URLs for this project (e.g., https://pulsework-ai-dcyp-xxxx.vercel.app)
+const vercelPreviewRegex = /^https:\/\/pulsework-ai-dcyp-[a-z0-9-]+\.vercel\.app$/;
+
 // Shared CORS configuration
 const corsOptions = {
     origin: (origin, callback) => {
@@ -54,7 +56,7 @@ const corsOptions = {
             return callback(null, true);
         }
 
-        if (allowedOrigins.has(origin)) {
+        if (allowedOrigins.has(origin) || vercelPreviewRegex.test(origin)) {
             return callback(null, true);
         }
 
@@ -78,6 +80,8 @@ const corsOptions = {
         "Content-Type",
         "Authorization",
     ],
+
+    credentials: true,
 };
 
 // Express middleware
