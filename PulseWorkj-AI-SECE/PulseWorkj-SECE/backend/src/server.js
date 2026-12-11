@@ -24,161 +24,113 @@ import workspaceHandler from "./sockets/workspaceHandler.js";
 
 import logger from "./config/logger.js";
 
-// --------------------------------------------------
-// DNS CONFIGURATION
-// --------------------------------------------------
-
+// DNS configuration
 dns.setServers(["1.1.1.1", "1.0.0.1"]);
 
-// --------------------------------------------------
-// ENVIRONMENT VALIDATION
-// --------------------------------------------------
-
+// Required environment variable
 if (!process.env.JWT_SECRET) {
     logger.error("Missing required environment variable: JWT_SECRET");
+    console.error("Missing JWT_SECRET");
     process.exit(1);
 }
 
-if (!process.env.GEMINI_API_KEY) {
-    logger.error("Missing required environment variable: GEMINI_API_KEY");
-    process.exit(1);
-}
-
-const MONGO_URI =
-    process.env.MONGO_URI ||
-    process.env.MONGO_URL;
-
-if (!MONGO_URI) {
-    logger.error("Missing MongoDB connection string");
-    process.exit(1);
-}
-
-// --------------------------------------------------
-// EXPRESS AND HTTP SERVER
-// --------------------------------------------------
-
+// Express application
 const app = express();
 const server = http.createServer(app);
 
-const PORT = process.env.PORT || 3000;
-
-// --------------------------------------------------
-// CORS CONFIGURATION
-// --------------------------------------------------
-
-const allowedOrigins = [
+// Allowed frontend origins
+const allowedOrigins = new Set([
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     "https://pulsework-ai-dcyp.vercel.app",
-    process.env.CLIENT_ORIGIN
-].filter(Boolean);
+    process.env.CLIENT_ORIGIN,
+].filter(Boolean));
 
+// Shared CORS configuration
 const corsOptions = {
     origin: (origin, callback) => {
-        if (!origin || allowedOrigins.includes(origin)) {
+        // Allow requests without an Origin header
+        if (!origin) {
             return callback(null, true);
         }
 
-        logger.warn("Blocked CORS origin", { origin });
+        if (allowedOrigins.has(origin)) {
+            return callback(null, true);
+        }
 
-        return callback(new Error(`CORS blocked origin: ${origin}`));
+        console.error("CORS blocked origin:", origin);
+
+        return callback(
+            new Error(`Origin ${origin} is not allowed by CORS`)
+        );
     },
-    credentials: true,
+
     methods: [
         "GET",
         "POST",
         "PUT",
         "PATCH",
         "DELETE",
-        "OPTIONS"
+        "OPTIONS",
     ],
+
     allowedHeaders: [
         "Content-Type",
-        "Authorization"
-    ]
+        "Authorization",
+    ],
 };
 
-// --------------------------------------------------
-// SOCKET.IO CONFIGURATION
-// --------------------------------------------------
-
-const io = new Server(server, {
-    cors: corsOptions
-});
-
-// --------------------------------------------------
-// MIDDLEWARE
-// --------------------------------------------------
-
+// Express middleware
 app.use(cors(corsOptions));
-
 app.use(express.json());
 
-app.use(morgan("combined", {
-    stream: {
-        write: (message) => {
-            logger.http(message.trim());
-        }
-    }
-}));
+app.use(
+    morgan("combined", {
+        stream: {
+            write: (message) => {
+                logger.http(message.trim());
+            },
+        },
+    })
+);
 
 app.use((req, res, next) => {
     logger.info("Incoming HTTP request", {
         method: req.method,
-        path: req.originalUrl || req.path
+        path: req.originalUrl || req.path,
+        origin: req.headers.origin,
     });
 
     next();
 });
 
-// --------------------------------------------------
-// HEALTH CHECK
-// --------------------------------------------------
-
-app.get("/", (req, res) => {
-    res.status(200).json({
-        status: "OK",
-        message: "PulseWorkAI backend is running"
-    });
-});
-
+// Health check
 app.get("/health", (req, res) => {
     res.status(200).json({
         status: "OK",
-        message: "PulseWorkAI backend is running",
+        message: "PulseWorks API is running",
         database:
             mongoose.connection.readyState === 1
                 ? "Connected"
-                : "Disconnected"
+                : "Disconnected",
     });
 });
 
-// --------------------------------------------------
-// SOCKET AUTHENTICATION
-// --------------------------------------------------
+// Socket.IO configuration
+const io = new Server(server, {
+    cors: corsOptions,
+});
 
 io.use(socketAuth);
 
-// --------------------------------------------------
-// WORKSPACE SOCKET FUNCTIONS
-// --------------------------------------------------
-
 const workspaceSockets = workspaceHandler(io);
-
-// --------------------------------------------------
-// SOCKET EVENT HANDLERS
-// --------------------------------------------------
 
 socketHandler(io, workspaceSockets);
 
-// --------------------------------------------------
-// EXPRESS ROUTES
-// --------------------------------------------------
-
-// Authentication
+// Authentication routes
 app.use("/api/auth", authRouter);
 
-// Tasks
+// Task routes
 app.use(
     "/api/task",
     requireAuth,
@@ -189,7 +141,15 @@ app.use(
     taskrouter
 );
 
-// Workspace
+// AI routes
+app.use(
+    "/api/ai",
+    requireAuth,
+    aiRateLimiter,
+    aiRouter
+);
+
+// Workspace routes
 app.use(
     "/api/workspace",
     requireAuth,
@@ -200,88 +160,92 @@ app.use(
     workspaceRouter
 );
 
-// AI
-app.use(
-    "/api/ai",
-    requireAuth,
-    aiRateLimiter,
-    aiRouter
-);
-
-// --------------------------------------------------
-// 404 HANDLER
-// --------------------------------------------------
-
-app.use((req, res) => {
+// Handle unknown API routes
+app.use("/api", (req, res) => {
     res.status(404).json({
-        success: false,
         message: "API route not found",
-        path: req.originalUrl
+        path: req.originalUrl,
     });
 });
 
-// --------------------------------------------------
-// ERROR HANDLER
-// --------------------------------------------------
-
+// General error handler
 app.use((err, req, res, next) => {
-    logger.error("Server error", {
-        message: err.message,
-        path: req.originalUrl
+    logger.error("Application error", {
+        error: err.message,
+        path: req.originalUrl,
+        stack: err.stack,
     });
 
-    if (err.message.startsWith("CORS blocked origin")) {
+    if (res.headersSent) {
+        return next(err);
+    }
+
+    if (err.message?.includes("not allowed by CORS")) {
         return res.status(403).json({
-            success: false,
-            message: "Origin not allowed by CORS"
+            message: "CORS policy blocked this request",
         });
     }
 
-    res.status(500).json({
-        success: false,
-        message: "Internal server error"
+    return res.status(500).json({
+        message: "Internal server error",
     });
 });
 
-// --------------------------------------------------
-// DATABASE CONNECTION
-// --------------------------------------------------
+// MongoDB connection
+const MONGO_URI =
+    process.env.MONGO_URI ||
+    process.env.MONGO_URL;
 
-mongoose.connect(MONGO_URI)
+if (!MONGO_URI) {
+    logger.error("Missing MONGO_URI environment variable");
+    console.error("Missing MONGO_URI");
+    process.exit(1);
+}
 
+// Start server after database connection
+const PORT = process.env.PORT || 3000;
+
+mongoose
+    .connect(MONGO_URI)
     .then(() => {
         logger.info("MongoDB Connected");
 
         server.listen(PORT, "0.0.0.0", () => {
-            logger.info("PulseWorkAI server started", {
-                port: PORT,
-                environment: process.env.NODE_ENV || "development"
-            });
+            logger.info(`API running on port ${PORT}`);
+            console.log(`PulseWorks API running on port ${PORT}`);
         });
     })
-
     .catch((error) => {
         logger.error("Could not start the application", {
             error: error.message,
-            stack: error.stack
+            stack: error.stack,
         });
+
+        console.error(
+            "Could not start the application:",
+            error.message
+        );
 
         process.exit(1);
     });
 
-// --------------------------------------------------
-// GRACEFUL SHUTDOWN
-// --------------------------------------------------
+// Graceful shutdown
+const shutdown = async (signal) => {
+    logger.info(`${signal} received. Shutting down server...`);
 
-const shutdown = async () => {
-    logger.info("Shutting down server");
-
-    io.close();
-
-    await mongoose.connection.close();
-
-    process.exit(0);
+    server.close(async () => {
+        try {
+            await mongoose.connection.close();
+            logger.info("MongoDB connection closed");
+            process.exit(0);
+        } catch (error) {
+            logger.error("Shutdown error", {
+                error: error.message,
+            });
+            process.exit(1);
+        }
+    });
 };
 
-process.on("SIGTERM", shutdown);
-process.on("SIGINT", shutdown);
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));
